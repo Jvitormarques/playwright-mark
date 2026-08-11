@@ -1,5 +1,5 @@
 {
-    "sucess": {
+    "success": {
         "name": "Teste 12345",
         "is_done": false
     },
@@ -9,6 +9,14 @@
     },
     "required":{
         "name": "",
+        "is_done": false
+    },
+    "update":{
+        "name": "Pagar cartão",
+        "is_done": false
+    },
+    "delete":{
+        "name": "Ser efet",
         "is_done": false
     }
 }

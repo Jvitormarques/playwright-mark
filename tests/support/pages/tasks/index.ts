@@ -12,7 +12,7 @@ export class TasksPage {
 
     async go(){
 
-        await this.page.goto('http://localhost:8080');
+        await this.page.goto('/');
         await expect(this.page).toHaveTitle('Gerencie suas tarefas com Mark L');
     }
 
@@ -21,6 +21,11 @@ export class TasksPage {
         await this.inputNameTask.fill(nameTask.name);
 
         await this.page.click('css=button >> text=Create')
+    }
+
+    async toggle(nameTask: string){
+        const target = this.page.locator(`//p[text()="${nameTask}"]/../button[contains(@class, "listItemToggle")]`)
+        await target.click()
     }
 
     async TextRegister (nameTask: string){
@@ -33,5 +38,23 @@ export class TasksPage {
         
         const target = this.page.locator('.swal2-html-container')
         await expect(target).toHaveText(text)
+    }
+
+    async shouldBeDone(nameTask: string){
+
+        const target = this.page.getByText(nameTask)
+        await expect(target).toHaveCSS('text-decoration-line', 'line-through')
+    }
+
+    async removeTask(nameTask: string){
+
+        const target = this.page.locator(`//p[text()="${nameTask}"]/../button[contains(@class, "listItemDeleteButton")]`)
+        await target.click()
+    }
+
+    async shouldBeRemoved(nameTask: string){
+
+        const target = this.page.getByText(nameTask);
+        await expect(target).not.toBeVisible;
     }
 }

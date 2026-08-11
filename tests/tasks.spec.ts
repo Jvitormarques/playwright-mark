@@ -7,7 +7,7 @@ import data from './fixtures/tasks.json' with { type: 'json' };
 
 test('Cadastrar uma nova tarefa', async ({ page, request }) => {
 
-    const nameTask = data.sucess as NameModel
+    const nameTask = data.success as NameModel
 
     await deleteByHelper(request, nameTask.name)
 
@@ -47,4 +47,34 @@ test('Validar obrigatoriedade do preenchimento da tarefa', async({page}) =>{
     const validateMessage = await tasksPage.inputNameTask.evaluate(e => (e as HTMLInputElement).validationMessage)
     expect(validateMessage).toEqual('This is a required field')
 
+})
+
+test('Concluir tarefa', async({page, request}) =>{
+
+    const nameTask = data.update as NameModel
+
+    await deleteByHelper(request, nameTask.name)
+    await postTask(request, nameTask)
+
+    const tasksPage: TasksPage = new TasksPage(page)
+    
+    await tasksPage.go()
+    await tasksPage.toggle(nameTask.name)
+    await tasksPage.shouldBeDone(nameTask.name)
+})
+
+
+test('excluir tarefa', async({page, request}) =>{
+
+    const nameTask = data.delete as NameModel
+
+    await deleteByHelper(request, nameTask.name)
+    await postTask(request, nameTask)
+
+    const tasksPage: TasksPage = new TasksPage(page)
+    
+    await tasksPage.go()
+    await tasksPage.removeTask(nameTask.name)
+    await tasksPage.shouldBeRemoved(nameTask.name)
+    
 })
