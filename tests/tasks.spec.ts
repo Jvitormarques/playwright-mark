@@ -1,47 +1,50 @@
-import { test, expect, APIRequestContext } from '@playwright/test'
-import { faker } from '@faker-js/faker'
+import { expect, test } from '@playwright/test'
+
 import { NameModel } from './fixtures/task.model.js'
 import { deleteByHelper, postTask } from './support/helpers.js'
+import { TasksPage } from './support/pages/tasks/index.js'
+import data from './fixtures/tasks.json' with { type: 'json' };
 
-test('Cadastrar uma nova tarefa', async ({ page , request }) => {
+test('Cadastrar uma nova tarefa', async ({ page, request }) => {
 
-    const nameTask: NameModel = {
-        name: 'Teste 12345',
-        is_done: false
-    }
+    const nameTask = data.sucess as NameModel
 
     await deleteByHelper(request, nameTask.name)
-    
-    await page.goto('http://localhost:8080');
-    await expect(page).toHaveTitle('Gerencie suas tarefas com Mark L');
-    
-    const inputTask = page.locator('#newTask');
-    await inputTask.fill(nameTask.name);
-    
-    await page.click('css=button >> text=Create')
 
-    const target = page.locator(`css=.task-item p >> text=${nameTask.name}`)
-    await expect(target).toBeVisible()
+    const tasksPage: TasksPage = new TasksPage(page)
+
+    await tasksPage.go()
+    await tasksPage.create(nameTask)
+    await tasksPage.TextRegister(nameTask.name)
+
 })
 
-test('Não deve permitir duplicação de tarefa', async({page, request}) => {
-    
-    const nameTask: NameModel = {
-        name: 'Teste 123',
-        is_done: false
-    }
+test('Não deve permitir duplicação de tarefa', async ({ page, request }) => {
+
+    const nameTask = data.duplicate as NameModel
+        
     await deleteByHelper(request, nameTask.name)
-    
+
     await postTask(request, nameTask)
+
+    const tasksPage: TasksPage = new TasksPage(page)
+
+    await tasksPage.go()
+    await tasksPage.create(nameTask)
+    await tasksPage.haveTextDuplicate('Task already exists!')
+
+})
+
+test('Validar obrigatoriedade do preenchimento da tarefa', async({page}) =>{
+
+    const nameTask = data.required as NameModel
+
+    const tasksPage: TasksPage = new TasksPage(page)
+
+    await tasksPage.go()
+    await tasksPage.create(nameTask)
     
-    await page.goto('http://localhost:8080');
+    const validateMessage = await tasksPage.inputNameTask.evaluate(e => (e as HTMLInputElement).validationMessage)
+    expect(validateMessage).toEqual('This is a required field')
 
-    const inputTask = page.locator('#newTask');
-    await inputTask.fill(nameTask.name);
-    
-    await page.click('css=button >> text=Create')
-
-    const target = page.locator('.swal2-html-container')
-    await expect(target).toHaveText('Task already exists!')
-})  
-
+})

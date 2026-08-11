@@ -1,0 +1,14 @@
+{
+    "sucess": {
+        "name": "Teste 12345",
+        "is_done": false
+    },
+    "duplicate":{
+        "name": "Teste 123",
+        "is_done": false
+    },
+    "required":{
+        "name": "",
+        "is_done": false
+    }
+}
