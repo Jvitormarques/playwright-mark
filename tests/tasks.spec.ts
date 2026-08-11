@@ -5,13 +5,17 @@ import { deleteByHelper, postTask } from './support/helpers.js'
 import { TasksPage } from './support/pages/tasks/index.js'
 import data from './fixtures/tasks.json' with { type: 'json' };
 
-test('Cadastrar uma nova tarefa', async ({ page, request }) => {
+let tasksPage: TasksPage 
+
+    test.beforeEach(({ page }) => {
+        tasksPage = new TasksPage(page) 
+})
+
+test('Cadastrar uma nova tarefa', async ({ request }) => {
 
     const nameTask = data.success as NameModel
 
     await deleteByHelper(request, nameTask.name)
-
-    const tasksPage: TasksPage = new TasksPage(page)
 
     await tasksPage.go()
     await tasksPage.create(nameTask)
@@ -19,7 +23,7 @@ test('Cadastrar uma nova tarefa', async ({ page, request }) => {
 
 })
 
-test('Não deve permitir duplicação de tarefa', async ({ page, request }) => {
+test('Não deve permitir duplicação de tarefa', async ({ request }) => {
 
     const nameTask = data.duplicate as NameModel
         
@@ -27,19 +31,15 @@ test('Não deve permitir duplicação de tarefa', async ({ page, request }) => {
 
     await postTask(request, nameTask)
 
-    const tasksPage: TasksPage = new TasksPage(page)
-
     await tasksPage.go()
     await tasksPage.create(nameTask)
     await tasksPage.haveTextDuplicate('Task already exists!')
 
 })
 
-test('Validar obrigatoriedade do preenchimento da tarefa', async({page}) =>{
+test('Validar obrigatoriedade do preenchimento da tarefa', async() =>{
 
     const nameTask = data.required as NameModel
-
-    const tasksPage: TasksPage = new TasksPage(page)
 
     await tasksPage.go()
     await tasksPage.create(nameTask)
@@ -49,29 +49,25 @@ test('Validar obrigatoriedade do preenchimento da tarefa', async({page}) =>{
 
 })
 
-test('Concluir tarefa', async({page, request}) =>{
+test('Concluir tarefa', async({request}) =>{
 
     const nameTask = data.update as NameModel
 
     await deleteByHelper(request, nameTask.name)
     await postTask(request, nameTask)
 
-    const tasksPage: TasksPage = new TasksPage(page)
-    
     await tasksPage.go()
     await tasksPage.toggle(nameTask.name)
     await tasksPage.shouldBeDone(nameTask.name)
 })
 
 
-test('excluir tarefa', async({page, request}) =>{
+test('excluir tarefa', async({ request}) =>{
 
     const nameTask = data.delete as NameModel
 
     await deleteByHelper(request, nameTask.name)
     await postTask(request, nameTask)
-
-    const tasksPage: TasksPage = new TasksPage(page)
     
     await tasksPage.go()
     await tasksPage.removeTask(nameTask.name)
